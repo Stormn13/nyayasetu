@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered legal document analysis tool">
+    <title>Document Analysis Tool</title>
+    <style>
+        :root {
+            --primary-color: #1a56db;
+            --primary-dark: #1245a8;
+            --secondary-color: #7e3af2;
+            --success-color: #31c48d;
+            --warning-color: #ff9800;
+            --danger-color: #e02424;
+            --gray-100: #f7fafc;
+            --gray-200: #edf2f7;
+            --gray-300: #e2e8f0;
+            --gray-400: #cbd5e0;
+            --gray-500: #a0aec0;
+            --gray-600: #718096;
+            --gray-700: #4a5568;
+            --gray-800: #2d3748;
+            --gray-900: #1a202c;
+            --white: #ffffff;
+            --black: #000000;
+            --body-bg: #f9fafb;
+            --body-color: #1a202c;
+            --card-bg: #ffffff;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --header-height: 70px;
+            --transition-speed: 0.3s;
+            --border-radius: 8px;
+            --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* Dark mode */
+        .dark-mode {
+            --primary-color: #3b82f6;
+            --primary-dark: #2563eb;
+            --body-bg: #111827;
+            --body-color: #f9fafb;
+            --card-bg: #1f2937;
+            --gray-100: #374151;
+            --gray-200: #1f2937;
+            --gray-300: #374151;
+            --gray-400: #4b5563;
+            --gray-500: #6b7280;
+            --gray-600: #9ca3af;
+            --gray-700: #d1d5db;
+            --gray-800: #e5e7eb;
+            --gray-900: #f3f4f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--body-bg);
+            color: var(--body-color);
+            line-height: 1.6;
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card-bg);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color var(--transition-speed);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--header-height);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 0.875rem;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--gray-300);
+            color: var(--body-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--gray-100);
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+        }
+
+        /* Main content */
+        main {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--gray-900);
+        }
+
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s, background-color var(--transition-speed);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dark-mode .glass-card {
+            background-color: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Form elements */
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--gray-300);
+            background-color: var(--white);
+            color: var(--gray-900);
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .dark-mode .form-control {
+            background-color: var(--gray-800);
+            border-color: var(--gray-700);
+            color: var(--white);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.25);
+        }
+
+        .form-text {
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 1rem;
+            color: var(--gray-500);
+            z-index: 10;
+        }
+
+        .input-group .form-control {
+            padding-left: 2.5rem;
+        }
+
+        /* Custom select */
+        .custom-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236B7280' viewBox='0 0 16 16'%3E%3Cpath d='M8 11.5l-5-5h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 16px 12px;
+            padding-right: 2.5rem;
+        }
+
+        /* File upload */
+        .file-upload-container {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s, background-color 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-upload-container:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(26, 86, 219, 0.05);
+        }
+
+        .dark-mode .file-upload-container:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .file-upload-container.drag-over {
+            border-color: var(--primary-color);
+            background-color: rgba(26, 86, 219, 0.1);
+        }
+
+        .dark-mode .file-upload-container.drag-over {
+            background-color: rgba(59, 130, 246, 0.15);
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .upload-title {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .dark-mode .upload-title {
+            color: var(--gray-200);
+        }
+
+        .upload-subtitle {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        /* File info */
+        .file-info {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background-color: var(--gray-100);
+            margin-top: 1rem;
+        }
+
+        .dark-mode .file-info {
+            background-color: var(--gray-800);
+        }
+
+        .file-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius);
+            background-color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+
+        .dark-mode .file-preview {
+            background-color: var(--gray-700);
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            color: var(--gray-800);
+        }
+
+        .dark-mode .file-name {
+            color: var(--gray-200);
+        }
+
+        .file-size {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        /* Custom checkbox */
+        .custom-checkbox {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .custom-control-input {
+            position: absolute;
+            opacity: 0;
+            z-index: -1;
+        }
+
+        .custom-control-label {
+            position: relative;
+            margin-bottom: 0;
+            padding-left: 1.75rem;
+            cursor: pointer;
+        }
+
+        .custom-control-label::before {
+            position: absolute;
+            top: 0.25rem;
+            left: 0;
+            display: block;
+            width: 1rem;
+            height: 1rem;
+            content: "";
+            background-color: var(--white);
+            border: 1px solid var(--gray-400);
+            border-radius: 0.25rem;
+            transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+        }
+
+        .dark-mode .custom-control-label::before {
+            background-color: var(--gray-700);
+            border-color: var(--gray-600);
+        }
+
+        .custom-control-input:checked ~ .custom-control-label::before {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .custom-control-label::after {
+            position: absolute;
+            top: 0.25rem;
+            left: 0;
+            display: block;
+            width: 1rem;
+            height: 1rem;
+            content: "";
+            background: no-repeat 50% / 50% 50%;
+        }
+
+        .custom-control-input:checked ~ .custom-control-label::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath fill='%23fff' d='M6.41 0L2.5 3.91l-.91-.9L0 4.59l2.5 2.5L8 1.59z'/%3E%3C/svg%3E");
+        }
+
+        /* Consent section */
+        .consent-section {
+            border-top: 1px solid var(--gray-200);
+            padding-top: 1.5rem;
+        }
+
+        /* Alerts */
+        .alerts-container {
+            position: fixed;
+            top: calc(var(--header-height) + 1rem);
+            right: 1rem;
+            z-index: 1000;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .alert-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .dark-mode .alert-success {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #d1fae5;
+        }
+
+        .dark-mode .alert-danger {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fee2e2;
+        }
+
+        .alert i {
+            margin-right: 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .alert-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: currentColor;
+            opacity: 0.7;
+        }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        /* Results section */
+        .results-section {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .result-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: var(--success-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .document-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 1rem;
+        }
+
+        .document-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .document-details {
+            flex: 1;
+        }
+
+        .document-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--gray-900);
+        }
+
+        .dark-mode .document-title {
+            color: var(--gray-100);
+        }
+
+        .document-meta {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .document-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Document preview */
+        .document-preview-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            background-color: var(--gray-100);
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray-700);
+            transition: background-color 0.2s;
+        }
+
+        .dark-mode .document-preview-toggle {
+            background-color: var(--gray-800);
+            color: var(--gray-300);
+        }
+
+        .document-preview-toggle:hover {
+            background-color: var(--gray-200);
+        }
+
+        .dark-mode .document-preview-toggle:hover {
+            background-color: var(--gray-700);
+        }
+
+        .document-preview-panel {
+            display: none;
+            height: 400px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        /* Tabs */
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-button:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Risk assessment */
+        .risk-assessment {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.2));
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .dark-mode .risk-assessment {
+            background: linear-gradient(to bottom right, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.05));
+        }
+
+        .risk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .risk-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dark-mode .risk-title {
+            color: var(--gray-100);
+        }
+
+        .risk-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--warning-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 152, 0, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: all 0.5s ease-out;
+        }
+
+        .risk-percentage.low {
+            color: var(--success-color);
+            background: rgba(49, 196, 141, 0.1);
+        }
+
+        .risk-percentage.high {
+            color: var(--danger-color);
+            background: rgba(224, 36, 36, 0.1);
+        }
+
+        .dark-mode .risk-percentage {
+            background: rgba(255, 152, 0, 0.2);
+        }
+
+        .dark-mode .risk-percentage.low {
+            background: rgba(49, 196, 141, 0.2);
+        }
+
+        .dark-mode .risk-percentage.high {
+            background: rgba(224, 36, 36, 0.2);
+        }
+
+        .risk-meter-container {
+            position: relative;
+            margin: 1.5rem 0;
+        }
+
+        .risk-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .risk-meter {
+            height: 10px;
+            background-color: var(--gray-200);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .risk-level {
+            height: 100%;
+            background: linear-gradient(to right, var(--success-color), var(--warning-color), var(--danger-color));
+            border-radius: 5px;
+            width: 0;
+            transition: width 1s ease-out;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .risk-indicator {
+            width: 20px;
+            height: 20px;
+            background-color: var(--white);
+            border: 3px solid var(--warning-color);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: left 1s ease-out;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
+            z-index: 2;
+        }
+
+        .risk-indicator.low {
+            border-color: var(--success-color);
+        }
+
+        .risk-indicator.high {
+            border-color: var(--danger-color);
+        }
+
+        .risk-ticks {
+            position: absolute;
+            top: 100%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0;
+        }
+
+        .risk-tick {
+            width: 1px;
+            height: 5px;
+            background-color: var(--gray-400);
+        }
+
+        .risk-points {
+            margin-top: 2rem;
+        }
+
+        .risk-point {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background-color: var(--gray-100);
+            border-left: 4px solid var(--warning-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .risk-point:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .dark-mode .risk-point {
+            background-color: var(--gray-800);
+        }
+
+        .risk-point-icon {
+            margin-right: 0.75rem;
+            color: var(--warning-color);
+            font-size: 1.25rem;
+            background: rgba(255, 152, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .dark-mode .risk-point-icon {
+            background: rgba(255, 152, 0, 0.2);
+        }
+
+        .risk-point-content {
+            flex: 1;
+        }
+
+        .risk-point-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-900);
+        }
+
+        .dark-mode .risk-point-title {
+            color: var(--gray-100);
+        }
+
+        .risk-point-description {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        /* Entities grid */
+        .entities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .entity-card {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background-color: var(--gray-100);
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .dark-mode .entity-card {
+            background-color: var(--gray-800);
+        }
+
+        .entity-type {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--gray-600);
+            margin-bottom: 0.25rem;
+        }
+
+        .entity-value {
+            font-weight: 500;
+            color: var(--gray-900);
+        }
+
+        .dark-mode .entity-value {
+            color: var(--gray-100);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        .dark-mode .loading-overlay {
+            background-color: rgba(17, 24, 39, 0.9);
+        }
+
+        .loader-container {
+            text-align: center;
+        }
+
+        .pulse-loader {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            animation: pulse 1.5s ease-in-out infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+        }
+
+        /* Progress bar */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background-color: transparent;
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            z-index: 99;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0;
+            transition: width 0.3s;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                height: auto;
+                padding: 1rem 0;
+            }
+
+            .header-actions {
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .section-subtitle {
+                font-size: 1rem;
+            }
+
+            .entities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .document-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .btn span {
+                display: none;
+            }
+
+            .btn i {
+                margin: 0;
+            }
+
+            .btn {
+                padding: 0.5rem;
+            }
+
+            .file-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-primary {
+            background-color: rgba(26, 86, 219, 0.1);
+            color: var(--primary-color);
+        }
+
+        .dark-mode .badge-primary {
+            background-color: rgba(59, 130, 246, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--card-bg);
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 576px) {
+            .footer-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="pageLoader">
+        <div class="loader-container">
+            <div class="pulse-loader"></div>
+            <p>Loading Document Analysis Tool...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-balance-scale"></i>
+                <span>Document Analysis Tool</span>
+            </div>
+            <div class="header-actions">
+                <button id="darkModeToggle" class="btn btn-icon btn-outline" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="readingProgress"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <section class="section-header">
+                <h1 class="section-title"><i class="fas fa-file-alt"></i> Document Analysis</h1>
+                <p class="section-subtitle">Upload legal documents for AI-powered analysis and simplified explanation</p>
+            </section>
+
+            <!-- Alerts Container -->
+            <div class="alerts-container" aria-live="polite">
+                <!-- Error Alert -->
+                <div id="errorAlert" class="alert alert-danger" style="display: none;" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="errorMessage"></span>
+                    <button type="button" class="alert-close" aria-label="Close alert">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Success Alert -->
+                <div id="successAlert" class="alert alert-success" style="display: none;" role="alert">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="successMessage"></span>
+                    <button type="button" class="alert-close" aria-label="Close alert">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Document Upload Form -->
+            <div id="documentForm" class="card form-container glass-card">
+                <h2 class="form-title">Upload Document</h2>
+                <p class="form-subtitle">We support PDF, DOCX, and TXT files (max 10MB)</p>
+                
+                <form id="uploadForm" class="document-form" enctype="multipart/form-data" novalidate>
+                    <div class="form-group">
+                        <label for="documentType" class="form-label">Document Type</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fas fa-file-contract"></i></span>
+                            <select id="documentType" name="documentType" class="form-control custom-select" required aria-describedby="documentTypeHelp">
+                                <option value="" disabled selected>Select document type</option>
+                                <option value="contract">Contract</option>
+                                <option value="agreement">Agreement</option>
+                                <option value="notice">Legal Notice</option>
+                                <option value="petition">Petition</option>
+                                <option value="affidavit">Affidavit</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div id="documentTypeHelp" class="form-text">Select the type of legal document you're uploading</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="documentFile" class="form-label">Upload File</label>
+                        <div class="file-upload-container" id="dropZone">
+                            <input type="file" id="documentFile" name="document" class="file-input" accept=".pdf,.docx,.doc,.txt" required aria-describedby="fileHelp">
+                            <div class="upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <div class="upload-title">Choose a file or drag it here</div>
+                            <div class="upload-subtitle">Supported formats: PDF, DOCX, DOC, TXT</div>
+                        </div>
+                        <div id="fileHelp" class="form-text">Files are encrypted and securely processed</div>
+                        <div class="file-info" id="fileInfo" style="display: none;">
+                            <div class="file-preview">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="file-details">
+                                <p id="fileName" class="file-name">document.pdf</p>
+                                <p id="fileSize" class="file-size">2.4 MB</p>
+                                <div class="file-actions">
+                                    <button type="button" id="previewFile" class="btn btn-sm btn-outline">
+                                        <i class="fas fa-eye"></i> Preview
+                                    </button>
+                                    <button type="button" id="removeFile" class="btn btn-sm btn-outline">
+                                        <i class="fas fa-times"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group consent-section">
+                        <div class="custom-checkbox">
+                            <input type="checkbox" id="termsCheck" name="terms" class="custom-control-input" required>
+                            <label for="termsCheck" class="custom-control-label">I consent to the processing of this document for analysis purposes</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" id="analyzeBtn" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Analyze Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section (initially hidden) -->
+            <div id="resultsSection" class="results-section">
+                <div class="card result-card glass-card">
+                    <div class="result-badge">
+                        <i class="fas fa-check-circle"></i> Analysis Complete
+                    </div>
+                    <h2 class="form-title">Document Analysis Results</h2>
+                    <p class="form-subtitle">AI-powered insights from your document</p>
+                    
+                    <div class="document-info">
+                        <div class="document-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="document-details">
+                            <h3 class="document-title" id="documentTitle">Legal Notice</h3>
+                            <div class="document-meta">
+                                <span><i class="fas fa-calendar"></i> Analyzed: <span id="analysisDate">Today</span></span>
+                                <span><i class="fas fa-file"></i> <span id="documentPages">3 pages</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="togglePreview" class="document-preview-toggle">
+                        <i class="fas fa-eye"></i> Show Original Document
+                    </button>
+                    
+                    <div id="documentPreview" class="document-preview-panel">
+                        <div style="height: 100%; display: flex; justify-content: center; align-items: center; background-color: #f8f9fa;">
+                            <p>Document preview will appear here</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-buttons" role="tablist">
+                        <button id="summaryTab" class="tab-button active" role="tab" aria-selected="true" aria-controls="summaryContent">
+                            <i class="fas fa-align-left"></i> Summary
+                        </button>
+                        <button id="simplifiedTab" class="tab-button" role="tab" aria-selected="false" aria-controls="simplifiedContent">
+                            <i class="fas fa-language"></i> Simplified
+                        </button>
+                        <button id="legalTab" class="tab-button" role="tab" aria-selected="false" aria-controls="legalContent">
+                            <i class="fas fa-gavel"></i> Legal Analysis
+                        </button>
+                        <button id="entitiesTab" class="tab-button" role="tab" aria-selected="false" aria-controls="entitiesContent">
+                            <i class="fas fa-project-diagram"></i> Entities
+                        </button>
+                    </div>
+                    
+                    <div id="summaryContent" class="tab-content active" role="tabpanel" aria-labelledby="summaryTab">
+                        <p>This legal notice has been issued by ABC Legal Services on behalf of their client XYZ Corporation regarding alleged unpaid dues of ₹2,50,000. The notice demands payment within 7 days of receipt, failing which legal proceedings will be initiated in the Delhi High Court. The notice cites breach of contract dated March 15, 2023, and claims interest at 18% per annum on the outstanding amount.</p>
+                        <p>The notice also warns of additional claims for damages, legal costs, and reputational harm if payment is not made within the stipulated time. The sender has provided bank account details for immediate transfer of the claimed amount.</p>
+                    </div>
+                    
+                    <div id="simplifiedContent" class="tab-content" role="tabpanel" aria-labelledby="simplifiedTab">
+                        <p>This is a legal demand letter where:</p>
+                        <ul>
+                            <li>ABC Legal Services is demanding money on behalf of XYZ Corporation</li>
+                            <li>They claim you owe ₹2,50,000</li>
+                            <li>You must pay within 7 days</li>
+                            <li>If you don't pay, they will take you to court in Delhi</li>
+                            <li>They want 18% interest on the unpaid amount</li>
+                            <li>They provided bank details for you to transfer the money</li>
+                            <li>They claim you broke a contract from March 15, 2023</li>
+                            <li>They may ask for more money for damages and legal costs if you don't pay</li>
+                        </ul>
+                    </div>
+                    
+                    <div id="legalContent" class="tab-content" role="tabpanel" aria-labelledby="legalTab">
+                        <p>The legal notice constitutes a formal demand under Section 80 of the Civil Procedure Code, 1908. Key legal observations:</p>
+                        <ul>
+                            <li>The notice period of 7 days is insufficient as per statutory requirements</li>
+                            <li>The interest rate of 18% p.a. exceeds the statutory limit of 12% for commercial transactions</li>
+                            <li>The jurisdiction clause citing Delhi High Court may be improper as the contract was executed in Mumbai</li>
+                            <li>The notice lacks specific details of alleged breach, making it legally deficient</li>
+                            <li>The demand for unquantified damages is not maintainable in law</li>
+                            <li>The notice fails to provide evidence of the claimed outstanding amount</li>
+                            <li>The threat of reputational damage may constitute defamation under Section 499 of IPC</li>
+                        </ul>
+                    </div>
+                    
+                    <div id="entitiesContent" class="tab-content" role="tabpanel" aria-labelledby="entitiesTab">
+                        <div class="entities-grid">
+                            <div class="entity-card">
+                                <div class="entity-type">Sender</div>
+                                <div class="entity-value">ABC Legal Services</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Client</div>
+                                <div class="entity-value">XYZ Corporation</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Date</div>
+                                <div class="entity-value">June 10, 2023</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Amount</div>
+                                <div class="entity-value">₹2,50,000</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Interest Rate</div>
+                                <div class="entity-value">18% per annum</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Jurisdiction</div>
+                                <div class="entity-value">Delhi High Court</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Response Time</div>
+                                <div class="entity-value">7 days</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Contract Date</div>
+                                <div class="entity-value">March 15, 2023</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="risk-assessment">
+                        <div class="risk-header">
+                            <div class="risk-title">
+                                <i class="fas fa-shield-alt"></i>
+                                Risk Assessment
+                            </div>
+                            <div class="risk-percentage">
+                                <i class="fas fa-chart-pie"></i>
+                                <span id="risk-percentage-value">35%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="risk-meter-container">
+                            <div class="risk-labels">
+                                <span>Low Risk</span>
+                                <span>Medium Risk</span>
+                                <span>High Risk</span>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-level" style="width: 35%;"></div>
+                                <div class="risk-indicator" style="left: 35%;"></div>
+                            </div>
+                            <div class="risk-ticks">
+                                <div class="risk-tick"></div>
+                                <div class="risk-tick"></div>
+                                <div class="risk-tick"></div>
+                                <div class="risk-tick"></div>
+                                <div class="risk-tick"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="risk-points">
+                            <div class="risk-point">
+                                <div class="risk-point-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="risk-point-content">
+                                    <div class="risk-point-title">Insufficient Response Time</div>
+                                    <div class="risk-point-description">The legal notice provides only 7 days for response, which is less than the statutory minimum period of 15 days required for this type of notice.</div>
+                                </div>
+                            </div>
+                            <div class="risk-point">
+                                <div class="risk-point-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="risk-point-content">
+                                    <div class="risk-point-title">Jurisdictional Issues</div>
+                                    <div class="risk-point-description">The notice cites jurisdiction in a court that may not have territorial jurisdiction over the matter, potentially making any proceedings invalid.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-text">
+                    © 2023 Document Analysis Tool. All rights reserved.
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Inline JavaScript for standalone functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the application
+            initApp();
+        });
+
+        function initApp() {
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Initialize dark mode
+            initDarkMode();
+            
+            // Initialize file upload
+            initFileUpload();
+            
+            // Hide loader after initialization
+            setTimeout(() => {
+                const pageLoader = document.getElementById('pageLoader');
+                if (pageLoader) {
+                    pageLoader.style.opacity = '0';
+                    setTimeout(() => {
+                        pageLoader.style.display = 'none';
+                    }, 500);
+                }
+            }, 800);
+        }
+
+        function setupEventListeners() {
+            // Dark mode toggle
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            if (darkModeToggle) {
+                darkModeToggle.addEventListener('click', toggleDarkMode);
+            }
+            
+            // Form submission
+            const uploadForm = document.getElementById('uploadForm');
+            if (uploadForm) {
+                uploadForm.addEventListener('submit', handleFormSubmit);
+            }
+            
+            // Alert close buttons
+            const alertCloseButtons = document.querySelectorAll('.alert-close');
+            alertCloseButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const alert = this.closest('.alert');
+                    if (alert) {
+                        alert.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.id;
+                    const contentId = tabId.replace('Tab', 'Content');
+                    
+                    // Remove active class from all tabs and contents
+                    document.querySelectorAll('.tab-button').forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.setAttribute('aria-selected', 'false');
+                    });
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Add active class to selected tab and content
+                    this.classList.add('active');
+                    this.setAttribute('aria-selected', 'true');
+                    document.getElementById(contentId).classList.add('active');
+                });
+            });
+            
+            // Document preview toggle
+            const togglePreview = document.getElementById('togglePreview');
+            if (togglePreview) {
+                togglePreview.addEventListener('click', function() {
+                    const documentPreview = document.getElementById('documentPreview');
+                    if (documentPreview) {
+                        const isVisible = documentPreview.style.display === 'block';
+                        documentPreview.style.display = isVisible ? 'none' : 'block';
+                        this.innerHTML = isVisible ? 
+                            '<i class="fas fa-eye"></i> Show Original Document' : 
+                            '<i class="fas fa-eye-slash"></i> Hide Original Document';
+                    }
+                });
+            }
+            
+            // Reading progress
+            window.addEventListener('scroll', updateReadingProgress);
+        }
+
+        function initDarkMode() {
+            // Check for saved dark mode preference
+            const isDarkMode = localStorage.getItem('darkMode') === 'true';
+            
+            // Apply dark mode if saved preference exists
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                updateDarkModeIcon(true);
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDarkMode = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode);
+            updateDarkModeIcon(isDarkMode);
+        }
+
+        function updateDarkModeIcon(isDarkMode) {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            if (darkModeToggle) {
+                const icon = darkModeToggle.querySelector('i');
+                if (icon) {
+                    icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+                }
+            }
+        }
+
+        function initFileUpload() {
+            const fileInput = document.getElementById('documentFile');
+            const dropZone = document.getElementById('dropZone');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const removeFile = document.getElementById('removeFile');
+            const previewFile = document.getElementById('previewFile');
+            
+            if (fileInput && dropZone) {
+                // File input change
+                fileInput.addEventListener('change', function(e) {
+                    handleFileSelection(this.files);
+                });
+                
+                // Drag and drop events
+                dropZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.classList.add('drag-over');
+                });
+                
+                dropZone.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.classList.remove('drag-over');
+                });
+                
+                dropZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.classList.remove('drag-over');
+                    
+                    if (e.dataTransfer.files.length) {
+                        handleFileSelection(e.dataTransfer.files);
+                    }
+                });
+                
+                // Remove file button
+                if (removeFile) {
+                    removeFile.addEventListener('click', function() {
+                        fileInput.value = '';
+                        fileInfo.style.display = 'none';
+                        dropZone.classList.remove('file-selected');
+                    });
+                }
+                
+                // Preview file button
+                if (previewFile) {
+                    previewFile.addEventListener('click', function() {
+                        const file = fileInput.files[0];
+                        if (file) {
+                            // For demo purposes, just show an alert
+                            showAlert('info', 'File preview functionality would open here');
+                        }
+                    });
+                }
+            }
+        }
+
+        function handleFileSelection(files) {
+            if (!files.length) return;
+            
+            const file = files[0];
+            const fileInput = document.getElementById('documentFile');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const dropZone = document.getElementById('dropZone');
+            
+            // Validate file type
+            const validTypes = ['.pdf', '.docx', '.doc', '.txt'];
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!validTypes.includes(fileExtension)) {
+                showAlert('error', 'Invalid file type. Please upload PDF, DOCX, DOC, or TXT files only.');
+                return;
+            }
+            
+            // Validate file size (max 10MB)
+            const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+            if (file.size > maxSize) {
+                showAlert('error', 'File size exceeds the maximum limit of 10MB.');
+                return;
+            }
+            
+            // Update file info
+            if (fileName) fileName.textContent = file.name;
+            if (fileSize) fileSize.textContent = formatFileSize(file.size);
+            if (fileInfo) fileInfo.style.display = 'flex';
+            if (dropZone) dropZone.classList.add('file-selected');
+            
+            // Update file icon based on type
+            const filePreview = document.querySelector('.file-preview i');
+            if (filePreview) {
+                let iconClass = 'fas fa-file-alt';
+                
+                if (fileExtension === '.pdf') {
+                    iconClass = 'fas fa-file-pdf';
+                } else if (['.docx', '.doc'].includes(fileExtension)) {
+                    iconClass = 'fas fa-file-word';
+                } else if (fileExtension === '.txt') {
+                    iconClass = 'fas fa-file-alt';
+                }
+                
+                filePreview.className = iconClass;
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const documentType = document.getElementById('documentType');
+            const documentFile = document.getElementById('documentFile');
+            const termsCheck = document.getElementById('termsCheck');
+            
+            // Validate form
+            if (!documentType.value) {
+                showAlert('error', 'Please select a document type');
+                return;
+            }
+            
+            if (!documentFile.files.length) {
+                showAlert('error', 'Please select a file to upload');
+                return;
+            }
+            
+            if (!termsCheck.checked) {
+                showAlert('error', 'Please agree to the terms');
+                return;
+            }
+            
+            // Show loading
+            const pageLoader = document.getElementById('pageLoader');
+            if (pageLoader) {
+                pageLoader.style.display = 'flex';
+                pageLoader.style.opacity = '1';
+            }
+            
+            // Simulate API call for document analysis
+            setTimeout(() => {
+                // Hide loader
+                if (pageLoader) {
+                    pageLoader.style.opacity = '0';
+                    setTimeout(() => {
+                        pageLoader.style.display = 'none';
+                    }, 500);
+                }
+                
+                // Show success message
+                showAlert('success', 'Document analyzed successfully');
+                
+                // Show results section
+                const resultsSection = document.getElementById('resultsSection');
+                if (resultsSection) {
+                    resultsSection.style.display = 'block';
+                    
+                    // Scroll to results
+                    resultsSection.scrollIntoView({ behavior: 'smooth' });
+                }
+                
+                // Update document title and date
+                const documentTitle = document.getElementById('documentTitle');
+                const analysisDate = document.getElementById('analysisDate');
+                const documentPages = document.getElementById('documentPages');
+                
+                if (documentTitle) {
+                    documentTitle.textContent = documentFile.files[0].name;
+                }
+                
+                if (analysisDate) {
+                    const now = new Date();
+                    analysisDate.textContent = now.toLocaleDateString();
+                }
+                
+                if (documentPages) {
+                    // Simulate random page count
+                    const pageCount = Math.floor(Math.random() * 20) + 1;
+                    documentPages.textContent = pageCount + (pageCount === 1 ? ' page' : ' pages');
+                }
+                
+                // Animate risk meter
+                setTimeout(() => {
+                    const riskLevel = document.querySelector('.risk-level');
+                    const riskIndicator = document.querySelector('.risk-indicator');
+                    const riskPercentage = document.getElementById('risk-percentage-value');
+                    const riskValue = 35; // This would come from your analysis API
+                    
+                    if (riskLevel && riskIndicator) {
+                        riskLevel.style.width = riskValue + '%';
+                        riskIndicator.style.left = riskValue + '%';
+                        
+                        // Update percentage display
+                        if (riskPercentage) {
+                            riskPercentage.textContent = riskValue + '%';
+                        }
+                        
+                        // Apply appropriate class based on risk level
+                        const riskPercentageElement = document.querySelector('.risk-percentage');
+                        if (riskPercentageElement) {
+                            riskPercentageElement.classList.remove('low', 'high');
+                            if (riskValue < 30) {
+                                riskPercentageElement.classList.add('low');
+                            } else if (riskValue > 70) {
+                                riskPercentageElement.classList.add('high');
+                            }
+                        }
+                        
+                        // Update indicator styling based on risk level
+                        if (riskIndicator) {
+                            riskIndicator.classList.remove('low', 'high');
+                            if (riskValue < 30) {
+                                riskIndicator.classList.add('low');
+                            } else if (riskValue > 70) {
+                                riskIndicator.classList.add('high');
+                            }
+                        }
+                    }
+                }, 500);
+            }, 3000);
+        }
+
+        function showAlert(type, message) {
+            const errorAlert = document.getElementById('errorAlert');
+            const successAlert = document.getElementById('successAlert');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            
+            if (type === 'error' && errorAlert && errorMessage) {
+                errorMessage.textContent = message;
+                errorAlert.style.display = 'flex';
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    errorAlert.style.display = 'none';
+                }, 5000);
+            } else if (type === 'success' && successAlert && successMessage) {
+                successMessage.textContent = message;
+                successAlert.style.display = 'flex';
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    successAlert.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function updateReadingProgress() {
+            const scrollTop = window.scrollY;
+            const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercentage = (scrollTop / scrollHeight) * 100;
+            
+            const progressBar = document.getElementById('readingProgress');
+            if (progressBar) {
+                progressBar.style.width = scrollPercentage + '%';
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" integrity="sha512-fD9DI5bZwQxOi7MhYWnnNPlvXdp/2Pj3XSTRrFs5FQa4mizyGLnJcN6tuvUS6LbmgN1ut+XGSABKvjN0H6Aoow==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</body>
+</html>

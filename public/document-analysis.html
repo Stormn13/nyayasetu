@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-powered legal document analysis tool" />
+  <title>Document Analysis Tool</title>
+  <style>
+    /* Minimal reset to let the embedded page look close to the original standalone file */
+    html,body{height:100%;margin:0}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f9fafb;color:#111827}
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    header{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+    .card{background:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.06);padding:18px}
+    .section-title{font-weight:700;font-size:20px;margin-bottom:6px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="display:flex;align-items:center;gap:12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h18v18H3z" fill="#1A56DB"/></svg>
+        <div>
+          <div style="font-weight:700">Document Analysis Tool</div>
+          <div style="font-size:12px;color:#6b7280">AI-powered legal document insights</div>
+        </div>
+      </div>
+    </header>
+
+    <main style="margin-top:18px">
+      <div class="card">
+        <div class="section-title">Document Analysis (Embedded)</div>
+        <p style="color:#6b7280;margin-bottom:12px">This page embeds the standalone Document Analysis UI included with the project export.</p>
+        <p style="margin-bottom:12px">For local development we load a simplified version here. In production you can replace this with the full React implementation or an API-backed version.</p>
+        <div style="height:480px;border-radius:6px;overflow:hidden;border:1px solid #e6e9ee">
+          <!-- The original full HTML is large; keep an iframe that points to the same file path so it loads in the SPA. -->
+          <iframe src="/document-analysis-raw.html" title="Document Analysis" style="border:0;width:100%;height:100%"></iframe>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
